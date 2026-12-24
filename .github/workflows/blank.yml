@@ -1,0 +1,28 @@
+name: Build PSP EBOOT
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build EBOOT.PBP with pspdev
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/work" -w /work pspdev/pspdev:latest \
+            sh -c "psp-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build"
+
+      - name: Prepare PSP folder
+        run: |
+          mkdir -p dist/PrimerAno
+          cp build/EBOOT.PBP dist/PrimerAno/EBOOT.PBP
+
+      - name: Upload EBOOT.PBP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrimerAno-PSP-EBOOT
+          path: dist/
